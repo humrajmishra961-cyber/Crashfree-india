@@ -1,0 +1,127 @@
+{
+  "video_metadata": {
+    "filename": "dashcam_test.mp4",
+    "duration_seconds": 312,
+    "fps": 30,
+    "resolution": "1920x1080",
+    "processed_at": "2025-08-11T10:23:45Z"
+  },
+  "summary": {
+    "total_violations": 23,
+    "total_junctions": 8,
+    "total_unique_vehicles": 187
+  },
+  "violations": {
+    "helmet_less_riding": {
+      "total_count": 9,
+      "instances": [
+        {"timestamp": "00:00:34", "confidence": 0.94, "bbox": [412, 280, 510, 390]},
+        {"timestamp": "00:01:12", "confidence": 0.91, "bbox": [620, 310, 720, 420]},
+        {"timestamp": "00:02:05", "confidence": 0.89, "bbox": [380, 260, 480, 370]},
+        {"timestamp": "00:03:44", "confidence": 0.87, "bbox": [550, 290, 650, 400]},
+        {"timestamp": "00:04:21", "confidence": 0.85, "bbox": [700, 320, 800, 430]},
+        {"timestamp": "00:04:58", "confidence": 0.83, "bbox": [310, 270, 410, 380]},
+        {"timestamp": "00:06:15", "confidence": 0.82, "bbox": [490, 285, 590, 395]},
+        {"timestamp": "00:07:02", "confidence": 0.81, "bbox": [640, 300, 740, 410]},
+        {"timestamp": "00:08:33", "confidence": 0.79, "bbox": [420, 275, 520, 385]}
+      ],
+      "top3_bboxes": [
+        {"timestamp": "00:00:34", "confidence": 0.94, "bbox": [412, 280, 510, 390]},
+        {"timestamp": "00:01:12", "confidence": 0.91, "bbox": [620, 310, 720, 420]},
+        {"timestamp": "00:02:05", "confidence": 0.89, "bbox": [380, 260, 480, 370]}
+      ]
+    },
+    "wrong_side_driving": {
+      "total_count": 3,
+      "instances": [
+        {"timestamp": "00:01:45", "confidence": 0.96, "bbox": [100, 200, 400, 450]},
+        {"timestamp": "00:05:30", "confidence": 0.88, "bbox": [120, 180, 390, 430]},
+        {"timestamp": "00:07:55", "confidence": 0.85, "bbox": [80, 210, 370, 460]}
+      ],
+      "top3_bboxes": [
+        {"timestamp": "00:01:45", "confidence": 0.96, "bbox": [100, 200, 400, 450]},
+        {"timestamp": "00:05:30", "confidence": 0.88, "bbox": [120, 180, 390, 430]},
+        {"timestamp": "00:07:55", "confidence": 0.85, "bbox": [80, 210, 370, 460]}
+      ]
+    },
+    "signal_jumping": {
+      "total_count": 4,
+      "instances": [
+        {"timestamp": "00:02:18", "confidence": 0.97, "bbox": [300, 150, 700, 500]},
+        {"timestamp": "00:03:10", "confidence": 0.93, "bbox": [280, 140, 680, 490]},
+        {"timestamp": "00:05:45", "confidence": 0.91, "bbox": [310, 160, 710, 510]},
+        {"timestamp": "00:07:22", "confidence": 0.87, "bbox": [290, 155, 690, 505]}
+      ],
+      "top3_bboxes": [
+        {"timestamp": "00:02:18", "confidence": 0.97, "bbox": [300, 150, 700, 500]},
+        {"timestamp": "00:03:10", "confidence": 0.93, "bbox": [280, 140, 680, 490]},
+        {"timestamp": "00:05:45", "confidence": 0.91, "bbox": [310, 160, 710, 510]}
+      ]
+    },
+    "mobile_phone_use": {
+      "total_count": 5,
+      "instances": [
+        {"timestamp": "00:00:58", "confidence": 0.92, "bbox": [480, 300, 580, 420]},
+        {"timestamp": "00:02:44", "confidence": 0.90, "bbox": [500, 290, 600, 410]},
+        {"timestamp": "00:04:05", "confidence": 0.87, "bbox": [460, 310, 560, 430]},
+        {"timestamp": "00:06:30", "confidence": 0.84, "bbox": [510, 305, 610, 425]},
+        {"timestamp": "00:08:10", "confidence": 0.82, "bbox": [470, 295, 570, 415]}
+      ],
+      "top3_bboxes": [
+        {"timestamp": "00:00:58", "confidence": 0.92, "bbox": [480, 300, 580, 420]},
+        {"timestamp": "00:02:44", "confidence": 0.90, "bbox": [500, 290, 600, 410]},
+        {"timestamp": "00:04:05", "confidence": 0.87, "bbox": [460, 310, 560, 430]}
+      ]
+    },
+    "triple_riding": {
+      "total_count": 2,
+      "instances": [
+        {"timestamp": "00:03:28", "confidence": 0.95, "bbox": [350, 260, 500, 420]},
+        {"timestamp": "00:06:52", "confidence": 0.88, "bbox": [370, 255, 520, 415]}
+      ],
+      "top3_bboxes": [
+        {"timestamp": "00:03:28", "confidence": 0.95, "bbox": [350, 260, 500, 420]},
+        {"timestamp": "00:06:52", "confidence": 0.88, "bbox": [370, 255, 520, 415]}
+      ]
+    }
+  },
+  "junctions": [
+    {"id": 1, "type": "T-Junction", "timestamp": "00:00:48", "confidence": 0.93},
+    {"id": 2, "type": "4-Way X-Junction", "timestamp": "00:01:55", "confidence": 0.97},
+    {"id": 3, "type": "T-Junction", "timestamp": "00:02:40", "confidence": 0.91},
+    {"id": 4, "type": "Roundabout", "timestamp": "00:03:15", "confidence": 0.89},
+    {"id": 5, "type": "4-Way X-Junction", "timestamp": "00:04:30", "confidence": 0.95},
+    {"id": 6, "type": "Y-Junction", "timestamp": "00:05:12", "confidence": 0.86},
+    {"id": 7, "type": "T-Junction", "timestamp": "00:06:44", "confidence": 0.92},
+    {"id": 8, "type": "Flyover Entry-Exit", "timestamp": "00:07:38", "confidence": 0.88}
+  ],
+  "junction_summary": {
+    "T-Junction": 3,
+    "4-Way X-Junction": 2,
+    "Y-Junction": 1,
+    "Roundabout": 1,
+    "Flyover Entry-Exit": 1
+  },
+  "vehicles": {
+    "total_unique": 187,
+    "categories": {
+      "two_wheeler": {"count": 89, "percentage": 47.6},
+      "light_motor_vehicle": {"count": 71, "percentage": 38.0},
+      "heavy_motor_vehicle": {"count": 18, "percentage": 9.6},
+      "others": {"count": 9, "percentage": 4.8}
+    },
+    "density_timeline": [
+      {"time_seconds": 0, "density": 4},
+      {"time_seconds": 30, "density": 7},
+      {"time_seconds": 60, "density": 12},
+      {"time_seconds": 90, "density": 9},
+      {"time_seconds": 120, "density": 15},
+      {"time_seconds": 150, "density": 11},
+      {"time_seconds": 180, "density": 8},
+      {"time_seconds": 210, "density": 13},
+      {"time_seconds": 240, "density": 17},
+      {"time_seconds": 270, "density": 10},
+      {"time_seconds": 300, "density": 6}
+    ]
+  }
+}

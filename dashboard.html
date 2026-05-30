@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crashfree India — Road Safety Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --accent: #4F46E5;
+    --accent2: #06b6d4;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --success: #22c55e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --brand: #4F46E5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #1a1060 0%, #0a0c10 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-badge {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text { line-height: 1; }
+  .logo-text .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text .sub { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .header-meta {
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(34,197,94,0.12);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--success);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .video-info {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* ── Layout ── */
+  main {
+    padding: 24px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Metric Cards ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .metric-card.violations::before { background: var(--danger); }
+  .metric-card.junctions::before { background: var(--warn); }
+  .metric-card.vehicles::before { background: var(--accent2); }
+
+  .metric-card:hover { border-color: #2a3040; }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-card.violations .metric-value { color: var(--danger); }
+  .metric-card.junctions .metric-value { color: var(--warn); }
+  .metric-card.vehicles .metric-value { color: var(--accent2); }
+
+  .metric-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .metric-breakdown {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .breakdown-tag {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* ── Charts Row ── */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chart-title .icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .chart-container { position: relative; height: 200px; }
+
+  /* ── Bottom Row ── */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* ── Log Panels ── */
+  .log-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .log-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .log-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .log-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .log-body {
+    max-height: 340px;
+    overflow-y: auto;
+  }
+
+  .log-body::-webkit-scrollbar { width: 4px; }
+  .log-body::-webkit-scrollbar-track { background: transparent; }
+  .log-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .log-item {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .log-item:hover { background: var(--surface2); }
+  .log-item:last-child { border-bottom: none; }
+
+  .log-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    min-width: 60px;
+    background: rgba(6,182,212,0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(6,182,212,0.2);
+  }
+
+  .log-badge {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .log-badge.helmet { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .log-badge.wrong { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+  .log-badge.signal { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .log-badge.mobile { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .log-badge.triple { background: rgba(20,184,166,0.15); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.3); }
+
+  .log-desc {
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .log-conf {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Junction log */
+  .junction-badge {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .junction-badge.t { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .junction-badge.x { background: rgba(79,70,229,0.15); color: #818cf8; border: 1px solid rgba(79,70,229,0.3); }
+  .junction-badge.y { background: rgba(20,184,166,0.15); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.3); }
+  .junction-badge.r { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .junction-badge.f { background: rgba(107,114,128,0.15); color: #9ca3af; border: 1px solid rgba(107,114,128,0.3); }
+
+  /* ── Density Chart (full width) ── */
+  .density-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .density-container { position: relative; height: 140px; }
+
+  /* ── Seek toast ── */
+  #seek-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  #seek-toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Confidence bar ── */
+  .conf-bar-wrap { flex: 1; }
+  .conf-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .conf-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--success);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1100px) {
+    .charts-row { grid-template-columns: 1fr 1fr; }
+    .bottom-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .metrics-grid { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr; }
+    main { padding: 16px; }
+    header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">🛡️</div>
+    <div class="logo-text">
+      <div class="brand">Crashfree India</div>
+      <div class="sub">Road Safety Intelligence Dashboard</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="video-info">
+      <div>dashcam_test.mp4 · 05:12 · 1920×1080</div>
+      <div>Processed 11 Aug 2025 · 30 FPS · YOLOv8n + DeepSORT</div>
+    </div>
+    <div class="status-pill"><div class="status-dot"></div> Analysis Complete</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Summary Metrics ── -->
+  <div class="section-label">📊 Summary Metrics</div>
+  <div class="metrics-grid">
+    <div class="metric-card violations">
+      <div class="metric-label">Traffic Violations</div>
+      <div class="metric-value">23</div>
+      <div class="metric-sub">Detected across 5 categories</div>
+      <div class="metric-breakdown">
+        <span class="breakdown-tag">9 Helmet-less</span>
+        <span class="breakdown-tag">5 Mobile</span>
+        <span class="breakdown-tag">4 Signal</span>
+        <span class="breakdown-tag">3 Wrong-side</span>
+        <span class="breakdown-tag">2 Triple</span>
+      </div>
+    </div>
+    <div class="metric-card junctions">
+      <div class="metric-label">Road Junctions</div>
+      <div class="metric-value">8</div>
+      <div class="metric-sub">Passed & classified</div>
+      <div class="metric-breakdown">
+        <span class="breakdown-tag">3 T-Junctions</span>
+        <span class="breakdown-tag">2 X-Junctions</span>
+        <span class="breakdown-tag">1 Y-Junction</span>
+        <span class="breakdown-tag">1 Roundabout</span>
+        <span class="breakdown-tag">1 Flyover</span>
+      </div>
+    </div>
+    <div class="metric-card vehicles">
+      <div class="metric-label">Unique Vehicles</div>
+      <div class="metric-value">187</div>
+      <div class="metric-sub">De-duplicated via object tracking</div>
+      <div class="metric-breakdown">
+        <span class="breakdown-tag">89 Two-Wheeler</span>
+        <span class="breakdown-tag">71 LMV</span>
+        <span class="breakdown-tag">18 HMV</span>
+        <span class="breakdown-tag">9 Others</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Charts Row ── -->
+  <div class="section-label">📈 Breakdown Charts</div>
+  <div class="charts-row">
+
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="icon" style="background:rgba(239,68,68,0.15);">🚨</span>
+        Violations by Type
+      </div>
+      <div class="chart-container">
+        <canvas id="violationsChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="icon" style="background:rgba(6,182,212,0.15);">🚗</span>
+        Vehicle Category Distribution
+      </div>
+      <div class="chart-container">
+        <canvas id="vehicleChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="icon" style="background:rgba(245,158,11,0.15);">🔀</span>
+        Junction Type Breakdown
+      </div>
+      <div class="chart-container">
+        <canvas id="junctionChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Density Timeline ── -->
+  <div class="section-label">📉 Vehicle Density Over Time</div>
+  <div class="density-card">
+    <div class="chart-title" style="margin-bottom:12px;">
+      <span class="icon" style="background:rgba(79,70,229,0.15);">📡</span>
+      Instantaneous Vehicles per Frame (sampled every 30s)
+    </div>
+    <div class="density-container">
+      <canvas id="densityChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ── Event Log + Junction Log ── -->
+  <div class="section-label">🗂️ Event Logs</div>
+  <div class="bottom-row">
+
+    <!-- Violation Event Log -->
+    <div class="log-panel">
+      <div class="log-header">
+        <div class="log-title">⚠️ Violation Event Log</div>
+        <div class="log-count">23 events · click to seek</div>
+      </div>
+      <div class="log-body" id="violation-log"></div>
+    </div>
+
+    <!-- Junction Log -->
+    <div class="log-panel">
+      <div class="log-header">
+        <div class="log-title">🔀 Junction Log</div>
+        <div class="log-count">8 junctions detected</div>
+      </div>
+      <div class="log-body" id="junction-log"></div>
+    </div>
+
+  </div>
+
+</main>
+
+<div id="seek-toast">⏱ Seeking to <span id="seek-time"></span></div>
+
+<script>
+// ── Data ────────────────────────────────────────────────────────────────────
+const DATA = {
+  violations: {
+    helmet_less_riding: {
+      label: "Helmet-less Riding", count: 9, badgeClass: "helmet",
+      instances: [
+        {ts:"00:00:34", conf:0.94}, {ts:"00:01:12", conf:0.91},
+        {ts:"00:02:05", conf:0.89}, {ts:"00:03:44", conf:0.87},
+        {ts:"00:04:21", conf:0.85}, {ts:"00:04:58", conf:0.83},
+        {ts:"00:06:15", conf:0.82}, {ts:"00:07:02", conf:0.81},
+        {ts:"00:08:33", conf:0.79}
+      ]
+    },
+    wrong_side_driving: {
+      label: "Wrong-side Driving", count: 3, badgeClass: "wrong",
+      instances: [
+        {ts:"00:01:45", conf:0.96}, {ts:"00:05:30", conf:0.88}, {ts:"00:07:55", conf:0.85}
+      ]
+    },
+    signal_jumping: {
+      label: "Signal Jumping", count: 4, badgeClass: "signal",
+      instances: [
+        {ts:"00:02:18", conf:0.97}, {ts:"00:03:10", conf:0.93},
+        {ts:"00:05:45", conf:0.91}, {ts:"00:07:22", conf:0.87}
+      ]
+    },
+    mobile_phone_use: {
+      label: "Mobile Phone Use", count: 5, badgeClass: "mobile",
+      instances: [
+        {ts:"00:00:58", conf:0.92}, {ts:"00:02:44", conf:0.90},
+        {ts:"00:04:05", conf:0.87}, {ts:"00:06:30", conf:0.84},
+        {ts:"00:08:10", conf:0.82}
+      ]
+    },
+    triple_riding: {
+      label: "Triple Riding", count: 2, badgeClass: "triple",
+      instances: [
+        {ts:"00:03:28", conf:0.95}, {ts:"00:06:52", conf:0.88}
+      ]
+    }
+  },
+  junctions: [
+    {id:1, type:"T-Junction",        ts:"00:00:48", conf:0.93, cls:"t"},
+    {id:2, type:"4-Way X-Junction",  ts:"00:01:55", conf:0.97, cls:"x"},
+    {id:3, type:"T-Junction",        ts:"00:02:40", conf:0.91, cls:"t"},
+    {id:4, type:"Roundabout",        ts:"00:03:15", conf:0.89, cls:"r"},
+    {id:5, type:"4-Way X-Junction",  ts:"00:04:30", conf:0.95, cls:"x"},
+    {id:6, type:"Y-Junction",        ts:"00:05:12", conf:0.86, cls:"y"},
+    {id:7, type:"T-Junction",        ts:"00:06:44", conf:0.92, cls:"t"},
+    {id:8, type:"Flyover Entry-Exit",ts:"00:07:38", conf:0.88, cls:"f"}
+  ],
+  density: {
+    labels: ["0s","30s","60s","90s","2m","2m30","3m","3m30","4m","4m30","5m","5m12"],
+    values: [4, 7, 12, 9, 15, 11, 8, 13, 17, 10, 6, 4]
+  }
+};
+
+// ── Chart defaults ───────────────────────────────────────────────────────────
+Chart.defaults.color = '#64748b';
+Chart.defaults.borderColor = '#1e2330';
+Chart.defaults.font.family = "'Space Mono', monospace";
+Chart.defaults.font.size = 10;
+
+// ── Violations Bar Chart ─────────────────────────────────────────────────────
+new Chart(document.getElementById('violationsChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Helmet-less','Wrong-side','Signal Jump','Mobile Use','Triple Ride'],
+    datasets: [{
+      data: [9, 3, 4, 5, 2],
+      backgroundColor: [
+        'rgba(239,68,68,0.8)',
+        'rgba(168,85,247,0.8)',
+        'rgba(245,158,11,0.8)',
+        'rgba(59,130,246,0.8)',
+        'rgba(20,184,166,0.8)'
+      ],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1e2330' }, ticks: { color: '#64748b' } },
+      y: { grid: { color: '#1e2330' }, ticks: { color: '#64748b', stepSize: 1 }, beginAtZero: true }
+    }
+  }
+});
+
+// ── Vehicle Donut Chart ──────────────────────────────────────────────────────
+new Chart(document.getElementById('vehicleChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Two-Wheeler (2W)', 'LMV', 'HMV', 'Others'],
+    datasets: [{
+      data: [89, 71, 18, 9],
+      backgroundColor: [
+        'rgba(6,182,212,0.85)',
+        'rgba(79,70,229,0.85)',
+        'rgba(239,68,68,0.85)',
+        'rgba(107,114,128,0.85)'
+      ],
+      borderWidth: 2,
+      borderColor: '#111318',
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: { color: '#64748b', padding: 8, font: { size: 9 }, boxWidth: 10 }
+      }
+    }
+  }
+});
+
+// ── Junction Bar Chart ───────────────────────────────────────────────────────
+new Chart(document.getElementById('junctionChart'), {
+  type: 'bar',
+  data: {
+    labels: ['T-Junction','X-Junction','Y-Junction','Roundabout','Flyover'],
+    datasets: [{
+      data: [3, 2, 1, 1, 1],
+      backgroundColor: [
+        'rgba(245,158,11,0.8)',
+        'rgba(79,70,229,0.8)',
+        'rgba(20,184,166,0.8)',
+        'rgba(239,68,68,0.8)',
+        'rgba(107,114,128,0.8)'
+      ],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1e2330' }, ticks: { color: '#64748b', stepSize: 1 }, beginAtZero: true },
+      y: { grid: { color: 'transparent' }, ticks: { color: '#64748b' } }
+    }
+  }
+});
+
+// ── Density Line Chart ───────────────────────────────────────────────────────
+new Chart(document.getElementById('densityChart'), {
+  type: 'line',
+  data: {
+    labels: DATA.density.labels,
+    datasets: [{
+      label: 'Vehicles/frame',
+      data: DATA.density.values,
+      borderColor: 'rgba(79,70,229,0.9)',
+      backgroundColor: 'rgba(79,70,229,0.08)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: 'rgba(79,70,229,1)',
+      pointRadius: 4,
+      pointHoverRadius: 6,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1e2330' }, ticks: { color: '#64748b' } },
+      y: { grid: { color: '#1e2330' }, ticks: { color: '#64748b', stepSize: 5 }, beginAtZero: true }
+    }
+  }
+});
+
+// ── Seek toast ───────────────────────────────────────────────────────────────
+function showSeek(ts) {
+  document.getElementById('seek-time').textContent = ts;
+  const toast = document.getElementById('seek-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ── Violation Event Log ──────────────────────────────────────────────────────
+const vlog = document.getElementById('violation-log');
+const allEvents = [];
+
+for (const [key, v] of Object.entries(DATA.violations)) {
+  for (const inst of v.instances) {
+    allEvents.push({ ts: inst.ts, conf: inst.conf, label: v.label, badgeClass: v.badgeClass });
+  }
+}
+allEvents.sort((a, b) => a.ts.localeCompare(b.ts));
+
+allEvents.forEach(ev => {
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `
+    <div class="log-time">${ev.ts}</div>
+    <div class="log-badge ${ev.badgeClass}">${ev.label}</div>
+    <div class="conf-bar-wrap">
+      <div class="conf-bar">
+        <div class="conf-bar-fill" style="width:${ev.conf*100}%; background:${ev.conf > 0.9 ? 'var(--success)' : ev.conf > 0.75 ? 'var(--warn)' : 'var(--danger)'}"></div>
+      </div>
+    </div>
+    <div class="log-conf">${(ev.conf*100).toFixed(0)}%</div>
+  `;
+  item.onclick = () => showSeek(ev.ts);
+  vlog.appendChild(item);
+});
+
+// ── Junction Log ─────────────────────────────────────────────────────────────
+const jlog = document.getElementById('junction-log');
+DATA.junctions.forEach(j => {
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `
+    <div class="log-time">${j.ts}</div>
+    <div class="junction-badge ${j.cls}">${j.type}</div>
+    <div class="log-desc" style="color:#94a3b8;">Junction #${j.id}</div>
+    <div class="conf-bar-wrap">
+      <div class="conf-bar">
+        <div class="conf-bar-fill" style="width:${j.conf*100}%"></div>
+      </div>
+    </div>
+    <div class="log-conf">${(j.conf*100).toFixed(0)}%</div>
+  `;
+  item.onclick = () => showSeek(j.ts);
+  jlog.appendChild(item);
+});
+</script>
+</body>
+</html>
