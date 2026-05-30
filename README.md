@@ -1,4 +1,4 @@
-# Crashfree India — Traffic Violation Detection Pipeline
+# Crashfree India Traffic Violation Detection Pipeline
 ### Founder's Office Intern Assignment | August 2025
 
 A production-grade ML pipeline that analyses dashcam footage of Indian roads and produces a structured safety dashboard — detecting violations, classifying junctions, tracking vehicles, and rendering interactive analytics.
